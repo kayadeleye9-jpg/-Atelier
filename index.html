@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Atelier" />
+  <meta name="theme-color" content="#3b5bdb" />
+  <title>Atelier — AWS &amp; French Learning Studio</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icons/icon-180.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">A</div>
+        <div>
+          <div class="brand-name">Atelier</div>
+          <div class="brand-sub">Study Studio</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-item active" data-view="dashboard">
+          <span class="nav-icon" aria-hidden="true">◈</span>
+          <span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="aws">
+          <span class="nav-icon" aria-hidden="true">☁</span>
+          <span>AWS Architect</span>
+          <span class="nav-badge" id="nav-aws-due">0</span>
+        </button>
+        <button class="nav-item" data-view="french">
+          <span class="nav-icon" aria-hidden="true">🇫🇷</span>
+          <span>French</span>
+          <span class="nav-badge" id="nav-fr-due">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-stats">
+        <div class="stat-pill">
+          <span class="stat-label">Streak</span>
+          <span class="stat-value" id="sidebar-streak">0 days</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Today's XP</span>
+          <span class="stat-value" id="sidebar-xp">0 / 100</span>
+        </div>
+        <div class="xp-bar-track" aria-hidden="true">
+          <div class="xp-bar-fill" id="sidebar-xp-bar" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-ghost btn-sm" id="theme-toggle" title="Toggle dark/light theme">
+          <span id="theme-icon">☾</span> <span id="theme-label">Dark Mode</span>
+        </button>
+        <div class="data-actions">
+          <button class="btn btn-ghost btn-xs" id="export-btn" title="Export progress JSON">Export</button>
+          <label class="btn btn-ghost btn-xs" title="Import progress JSON">
+            Import
+            <input type="file" id="import-input" accept="application/json" hidden />
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- DASHBOARD VIEW -->
+      <section id="view-dashboard" class="view active">
+        <header class="view-header">
+          <div>
+            <h1>Welcome back</h1>
+            <p class="subtitle">Focused daily practice for your AWS Solutions Architect (SAA-C03) exam and French fluency.</p>
+          </div>
+          <div class="header-actions">
+            <button class="btn btn-primary" data-jump="aws" data-mode="quiz">Quick AWS Quiz</button>
+            <button class="btn btn-secondary" data-jump="french" data-mode="flashcards">Practice French</button>
+          </div>
+        </header>
+
+        <div class="kpi-grid">
+          <div class="card kpi-card">
+            <div class="kpi-label">Daily Goal</div>
+            <div class="kpi-value" id="dash-xp">0 / 100 XP</div>
+            <div class="kpi-meta" id="dash-goal-status">Complete 10 cards or 1 quiz today</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">Study Streak</div>
+            <div class="kpi-value" id="dash-streak">0 days</div>
+            <div class="kpi-meta">Consistency beats cramming</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">AWS Mastery</div>
+            <div class="kpi-value" id="dash-aws-mastery">0%</div>
+            <div class="kpi-meta" id="dash-aws-meta">0 cards reviewed</div>
+          </div>
+          <div class="card kpi-card">
+            <div class="kpi-label">French Mastery</div>
+            <div class="kpi-value" id="dash-fr-mastery">0%</div>
+            <div class="kpi-meta" id="dash-fr-meta">0 cards reviewed</div>
+          </div>
+        </div>
+
+        <div class="track-grid">
+          <article class="card track-card">
+            <div class="track-header">
+              <span class="track-tag tag-aws">SAA-C03</span>
+              <span class="due-pill" id="dash-aws-due">0 due</span>
+            </div>
+            <h2>AWS Solutions Architect — Associate</h2>
+            <p>Master the 4 exam domains: Secure, Resilient, High-Performing, and Cost-Optimized architectures.</p>
+            <div class="domain-bars" id="dash-aws-domains"></div>
+            <div class="track-actions">
+              <button class="btn btn-primary" data-jump="aws" data-mode="flashcards">Review Flashcards</button>
+              <button class="btn btn-outline" data-jump="aws" data-mode="quiz">Scenario Quiz</button>
+              <button class="btn btn-ghost" data-jump="aws" data-mode="reference">Cheat Sheet</button>
+            </div>
+          </article>
+
+          <article class="card track-card">
+            <div class="track-header">
+              <span class="track-tag tag-fr">FR-A1/B1</span>
+              <span class="due-pill" id="dash-fr-due">0 due</span>
+            </div>
+            <h2>French Language &amp; Conversation</h2>
+            <p>Build active recall with spaced-repetition vocabulary, native audio pronunciation, and verb drills.</p>
+            <div class="domain-bars" id="dash-fr-domains"></div>
+            <div class="track-actions">
+              <button class="btn btn-primary" data-jump="french" data-mode="flashcards">Review Flashcards</button>
+              <button class="btn btn-outline" data-jump="french" data-mode="quiz">Practice Quiz</button>
+              <button class="btn btn-ghost" data-jump="french" data-mode="reference">Grammar Guide</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- STUDY WORKSPACE VIEW (Shared template populated dynamically for AWS or French) -->
+      <section id="view-study" class="view">
+        <header class="view-header">
+          <div>
+            <div class="breadcrumb" id="study-breadcrumb">Track</div>
+            <h1 id="study-title">Study Workspace</h1>
+          </div>
+          <div class="segmented-control" role="tablist" aria-label="Study Mode">
+            <button class="seg-btn active" data-mode="flashcards" role="tab">Flashcards</button>
+            <button class="seg-btn" data-mode="quiz" role="tab">Practice Quiz</button>
+            <button class="seg-btn" data-mode="reference" role="tab">Reference</button>
+          </div>
+        </header>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar" id="study-filters">
+          <div class="filter-chips" id="category-chips"></div>
+          <div class="filter-meta" id="study-progress-meta"></div>
+        </div>
+
+        <!-- FLASHCARDS MODE -->
+        <div id="mode-flashcards" class="study-mode active">
+          <div class="flashcard-stage">
+            <div class="flashcard" id="flashcard" tabindex="0" aria-label="Flashcard, click or press Space to flip">
+              <div class="flashcard-face flashcard-front">
+                <div class="card-top-row">
+                  <span class="card-category" id="fc-category">Category</span>
+                  <button class="btn btn-ghost btn-xs speak-btn hidden" id="fc-speak-btn" type="button" title="Listen to pronunciation">
+                    🔊 Listen
+                  </button>
+                </div>
+                <div class="card-main-text" id="fc-front-text">Loading...</div>
+                <div class="card-sub-text" id="fc-front-sub"></div>
+                <div class="card-hint">Click card or press <kbd>Space</kbd> to flip</div>
+              </div>
+              <div class="flashcard-face flashcard-back">
+                <div class="card-top-row">
+                  <span class="card-category" id="fc-back-category">Answer</span>
+                  <button class="btn btn-ghost btn-xs speak-btn hidden" id="fc-speak-back-btn" type="button" title="Listen to pronunciation">
+                    🔊 Listen
+                  </button>
+                </div>
+                <div class="card-main-text" id="fc-back-text">Answer</div>
+                <div class="card-explanation" id="fc-back-detail"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flashcard-controls" id="fc-controls">
+            <button class="btn btn-outline" id="fc-flip-btn">Flip Card</button>
+            <div class="rating-buttons hidden" id="fc-rating-buttons">
+              <button class="btn rate-btn rate-again" data-rate="again">
+                <span>Again</span>
+                <small><kbd>1</kbd> · 1 min</small>
+              </button>
+              <button class="btn rate-btn rate-good" data-rate="good">
+                <span>Good</span>
+                <small><kbd>2</kbd> · 1 day</small>
+              </button>
+              <button class="btn rate-btn rate-easy" data-rate="easy">
+                <span>Easy</span>
+                <small><kbd>3</kbd> · 4 days</small>
+              </button>
+            </div>
+          </div>
+
+          <div class="empty-state hidden" id="fc-empty">
+            <h3>All caught up!</h3>
+            <p>You've reviewed all due cards in this filter. Switch categories or practice with a quiz.</p>
+            <button class="btn btn-primary" id="fc-review-all-btn">Review All Cards Anyway</button>
+          </div>
+        </div>
+
+        <!-- QUIZ MODE -->
+        <div id="mode-quiz" class="study-mode">
+          <div class="card quiz-card" id="quiz-container">
+            <div class="quiz-header">
+              <span class="card-category" id="quiz-domain">Domain</span>
+              <span class="quiz-counter" id="quiz-counter">Question 1 of 10</span>
+            </div>
+            <h2 class="quiz-question" id="quiz-question">Question text</h2>
+            <p class="quiz-prompt-sub hidden" id="quiz-sub"></p>
+
+            <!-- Multiple Choice Options -->
+            <div class="quiz-options" id="quiz-options"></div>
+
+            <!-- Typing Input (for French active recall) -->
+            <div class="quiz-type-wrap hidden" id="quiz-type-wrap">
+              <div class="accent-bar" id="accent-bar" aria-label="French accent characters">
+                <button type="button" class="accent-key">é</button>
+                <button type="button" class="accent-key">è</button>
+                <button type="button" class="accent-key">ê</button>
+                <button type="button" class="accent-key">à</button>
+                <button type="button" class="accent-key">ç</button>
+                <button type="button" class="accent-key">ù</button>
+                <button type="button" class="accent-key">î</button>
+                <button type="button" class="accent-key">ô</button>
+                <button type="button" class="accent-key">œ</button>
+              </div>
+              <div class="type-row">
+                <input type="text" id="quiz-type-input" class="text-input" placeholder="Type your answer in French..." autocomplete="off" />
+                <button type="button" class="btn btn-primary" id="quiz-type-submit">Check</button>
+              </div>
+            </div>
+
+            <!-- Feedback Banner -->
+            <div class="quiz-feedback hidden" id="quiz-feedback">
+              <div class="feedback-title" id="quiz-feedback-title"></div>
+              <p class="feedback-body" id="quiz-feedback-body"></p>
+              <button class="btn btn-primary" id="quiz-next-btn">Next Question →</button>
+            </div>
+          </div>
+
+          <div class="card quiz-summary hidden" id="quiz-summary">
+            <h2>Session Complete</h2>
+            <div class="summary-score" id="quiz-summary-score">0 / 0</div>
+            <p id="quiz-summary-msg"></p>
+            <div class="track-actions">
+              <button class="btn btn-primary" id="quiz-restart-btn">Start Another Quiz</button>
+              <button class="btn btn-outline" id="quiz-to-cards-btn">Back to Flashcards</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- REFERENCE / CHEAT SHEET MODE -->
+        <div id="mode-reference" class="study-mode">
+          <div class="reference-grid" id="reference-content"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="data/aws.js"></script>
+  <script src="data/french.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
